@@ -10,6 +10,7 @@ var realm_needs = [100, 100, 250, 500, 900, 1500, 2400, 3600, 5200, 7500, 11000]
 var hud_label
 var message_label
 var move_dir = Vector2.ZERO
+var touch_move = Vector3.ZERO
 var camera_yaw = 0.0
 
 func _ready():
@@ -74,7 +75,6 @@ func _build_world():
     plane.size = Vector2(100, 100)
     ground.mesh = plane
     ground.material_override = _material(Color(0.20, 0.34, 0.24))
-    ground.rotation_degrees.x = -90
     add_child(ground)
 
     for i in range(12):
@@ -186,10 +186,32 @@ func _build_ui():
     layer.add_child(message_label)
 
     var help = Label.new()
-    help.text = "WASD / phím mũi tên: di chuyển · Q/E: xoay camera"
+    help.text = "WASD / phím mũi tên hoặc cụm nút: di chuyển · Q/E: xoay camera"
     help.rect_position = Vector2(12, 238)
-    help.rect_size = Vector2(520, 32)
+    help.rect_size = Vector2(650, 32)
     layer.add_child(help)
+
+    # On-screen directional controls for touch devices.
+    _add_move_button(layer, "↑", Vector2(92, 560), Vector3(0, 0, -1))
+    _add_move_button(layer, "↓", Vector2(92, 650), Vector3(0, 0, 1))
+    _add_move_button(layer, "←", Vector2(8, 605), Vector3(-1, 0, 0))
+    _add_move_button(layer, "→", Vector2(176, 605), Vector3(1, 0, 0))
+
+func _add_move_button(layer, caption, position, direction):
+    var button = Button.new()
+    button.text = caption
+    button.rect_position = position
+    button.rect_size = Vector2(76, 76)
+    button.focus_mode = Control.FOCUS_NONE
+    button.connect("button_down", self, "_touch_move_start", [direction])
+    button.connect("button_up", self, "_touch_move_stop", [direction])
+    layer.add_child(button)
+
+func _touch_move_start(direction):
+    touch_move += direction
+
+func _touch_move_stop(direction):
+    touch_move -= direction
 
 func _refresh_hud():
     if hud_label:
@@ -221,7 +243,7 @@ func _unhandled_input(event):
             camera_yaw += 0.18
 
 func _process(delta):
-    var direction = Vector3.ZERO
+    var direction = touch_move
     if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
         direction.z -= 1
     if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):

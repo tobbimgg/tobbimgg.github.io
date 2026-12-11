@@ -36,7 +36,7 @@ const tileAt=(x,y)=>tiles[y*5+x]||tiles[0], sectPos={x:3,y:0};
 let sceneStrike=0,sceneWeatherIndex=0;let worldX=s.x,worldY=s.y,joyX=0,joyY=0,keysMove={},lastFrame=0,targetX=null,targetY=null,walkCycle=0;
 function syncWorldCell(){
  const nx=Math.max(0,Math.min(4,Math.round(worldX))),ny=Math.max(0,Math.min(4,Math.round(worldY)));
- if(nx!==s.x||ny!==s.y){s.x=nx;s.y=ny;log("Bước tới "+tileAt(nx,ny)[1]+".");localStorage.setItem(KEY,JSON.stringify(s));}
+ if(nx!==s.x||ny!==s.y){s.x=nx;s.y=ny;log("Bước tới "+tileAt(nx,ny)[1]+".");localStorage.setItem(KEY,JSON.stringify(s));render();}
 }
 function moveTo(x,y){
  if(x<0||x>4||y<0||y>4)return;
@@ -81,7 +81,7 @@ function drawScene(){
  for(let k=0;k<3;k++){let y=150+k*19,w=94-k*13;g.fillRect(320-w/2,y,w,7);g.fillRect(320-w/2-8,y+5,w+16,4)}
  g.fillStyle="#e6c77b";g.fillRect(316,125,8,24);g.fillRect(312,121,16,4);g.fillStyle="#241d2b";g.fillRect(307,180,14,23);g.fillRect(330,180,14,23);
  const px=45+worldX*137,py=222-worldY*19+Math.sin(walkCycle*2)*((Math.hypot(joyX,joyY)>.08||targetX!==null)?2:0);
- g.fillStyle="#171528";g.fillRect(px+12,py+29,20,7);g.fillStyle="#d9b18b";g.fillRect(px+14,py+5,16,15);g.fillStyle="#29243c";g.fillRect(px+12,py+2,20,7);g.fillRect(px+10,py+10,4,11);g.fillStyle="#e9e4dc";g.fillRect(px+9,py+20,26,15);g.fillStyle="#7a4d87";g.fillRect(px+5,py+22,8,13);g.fillRect(px+31,py+22,8,13);g.fillStyle="#d6b46f";g.fillRect(px+16,py+23,12,3);g.fillStyle="#e6c77b";g.fillRect(px+33,py+17,3,18);
+ g.fillStyle="#171528";g.fillRect(px+12,py+29,20,7);const walking=Math.hypot(joyX,joyY)>.08||targetX!==null||Object.values(keysMove).some(Boolean),legSwing=walking?Math.sin(walkCycle*2)*4:0;g.fillStyle="#30263b";g.fillRect(px+14+legSwing,py+34,7,8);g.fillRect(px+25-legSwing,py+34,7,8);g.fillStyle="#d9b18b";g.fillRect(px+14,py+5,16,15);g.fillStyle="#29243c";g.fillRect(px+12,py+2,20,7);g.fillRect(px+10,py+10,4,11);g.fillStyle="#e9e4dc";g.fillRect(px+9,py+20,26,15);g.fillStyle="#7a4d87";g.fillRect(px+5,py+22,8,13);g.fillRect(px+31,py+22,8,13);g.fillStyle="#d6b46f";g.fillRect(px+16,py+23,12,3);g.fillStyle="#e6c77b";g.fillRect(px+33,py+17,3,18);
  g.fillStyle="#101523cc";g.fillRect(10,10,190,25);g.fillStyle="#fff0c9";g.font="bold 13px system-ui";g.fillText(tileAt(s.x,s.y)[1],18,27);
  if(sceneStrike>0){g.fillStyle="#24304a";g.fillRect(0,0,W,H);g.fillStyle="#fff";g.font="bold 15px system-ui";g.fillText("THIÊN KIẾP · ĐẠO LÔI "+sceneStrike+"/5",18,28);g.strokeStyle=sceneStrike%2?"#b9eaff":"#fff1ad";g.lineWidth=7;g.beginPath();g.moveTo(px+23,0);g.lineTo(px-1,54);g.lineTo(px+30,86);g.lineTo(px+5,133);g.lineTo(px+36,174);g.lineTo(px+23,py+8);g.stroke();g.strokeStyle="#fff";g.lineWidth=2;g.stroke()}
 }
